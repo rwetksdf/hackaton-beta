@@ -1,0 +1,557 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RELIÉ</title>
+  <style>
+    :root {
+      --blue: #2B4C7E;
+      --blue-dark: #1B3256;
+      --bg: #FFFFFF;
+      --gray-bg: #F5F5F5;
+      --text: #1A1A1A;
+      --muted: #888888;
+      --green: #1B7A43;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 72px;
+    }
+
+    @media (min-width: 500px) {
+      body { background: #E9EEF5; }
+      .app {
+        width: 400px;
+        height: 800px;
+        min-height: 800px;
+        border-radius: 30px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+        overflow-y: auto;
+      }
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Шапка */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid #EFEFEF;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .spacer { width: 48px; }
+    .logo {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    .top-actions { display: flex; gap: 10px; width: 48px; justify-content: flex-end; }
+    .icon-btn { background: none; border: none; font-size: 18px; cursor: pointer; }
+
+    #searchBox {
+      display: none;
+      padding: 8px 16px;
+      background: var(--gray-bg);
+    }
+    #searchBox input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #DDD;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    /* Hero */
+    .hero {
+      margin: 14px 16px;
+      padding: 24px 20px;
+      border-radius: 16px;
+      background: var(--blue);
+      color: #FFF;
+    }
+    .hero-sub { font-size: 10px; letter-spacing: 1px; opacity: 0.85; margin-bottom: 8px; }
+    .hero-title { font-family: var(--serif); font-size: 26px; margin-bottom: 16px; }
+    .hero-btn {
+      background: #FFF;
+      color: var(--blue);
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Категории */
+    .tabs {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid #EAEAEA;
+      margin-bottom: 14px;
+    }
+    .tab {
+      background: none;
+      border: none;
+      padding: 10px 4px;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active { color: var(--blue); font-weight: 700; border-bottom-color: var(--blue); }
+
+    h2.sec-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      padding: 0 16px 12px;
+    }
+    .page-head { padding: 18px 16px 12px; }
+    .page-head h1 { font-family: var(--serif); font-size: 22px; margin-bottom: 6px; }
+    .page-head p { font-size: 13px; color: var(--muted); }
+
+    /* Сетка 2 колонки и фото */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0 16px;
+    }
+    img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      background-color: #EAEAEA;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .brand { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .name { font-size: 13px; font-weight: 500; margin: 2px 0; }
+    .price { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+
+    .btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--blue);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { background: var(--blue-dark); }
+
+    /* Баннеры -20% */
+    .banners { padding: 18px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+    .banner {
+      padding: 16px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .banner.w { background: var(--gray-bg); }
+    .banner.m { background: var(--blue); color: #FFF; }
+    .banner strong { font-family: var(--serif); font-size: 16px; display: block; margin-bottom: 4px; }
+    .banner span { font-size: 12px; opacity: 0.8; }
+    .discount { font-family: var(--serif); font-size: 24px; font-weight: 700; }
+
+    /* Голосование */
+    .vote-count { font-size: 12px; color: var(--blue); font-weight: 600; min-height: 16px; margin: 6px 0; }
+    .btn-vote {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--blue);
+      background: #FFF;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+    .btn-vote.active { background: var(--blue); color: #FFF; }
+    .btn-pre.done { background: #888888; cursor: default; }
+
+    /* Trade-in */
+    .card-box {
+      margin: 12px 16px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #FFF;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #DDD;
+      background: var(--gray-bg);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .msg-ok {
+      display: none;
+      margin-top: 12px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Профиль */
+    .profile-box { padding: 20px 16px; }
+    .user-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--blue); color: #FFF;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 20px;
+    }
+    .balance-box {
+      background: var(--blue);
+      color: #FFF;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .balance-box div { font-size: 12px; opacity: 0.85; }
+    .balance-box strong { font-family: var(--serif); font-size: 30px; }
+    .history-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .history { list-style: none; background: var(--gray-bg); border-radius: 12px; padding: 10px 14px; margin-bottom: 18px; }
+    .history li { padding: 7px 0; border-bottom: 1px solid #E5E5E5; font-size: 13px; }
+    .history li:last-child { border-bottom: none; }
+    .plus { color: var(--green); font-weight: 600; }
+
+    /* Нижняя навигация */
+    .nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: #FFF;
+      border-top: 1px solid #EAEAEA;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+    @media (min-width: 500px) { .nav { position: sticky; } }
+    .nav button {
+      background: none; border: none; cursor: pointer;
+      font-size: 11px; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .nav button span { font-size: 18px; }
+    .nav button.active { color: var(--blue); font-weight: 700; }
+
+    .toast {
+      position: fixed;
+      top: 64px; left: 50%; transform: translateX(-50%);
+      background: #1A1A1A; color: #FFF;
+      padding: 8px 16px; border-radius: 20px;
+      font-size: 12px; display: none; z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="toast" class="toast"></div>
+
+    <header>
+      <div class="spacer"></div>
+      <div class="logo">RELIÉ</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="searchToggle" title="Поиск">🔍</button>
+        <button class="icon-btn" id="favBtn" title="Избранное">♡</button>
+      </div>
+    </header>
+
+    <div id="searchBox">
+      <input type="text" id="searchInput" placeholder="Поиск по каталогу..." />
+    </div>
+
+    <!-- 1. КАТАЛОГ -->
+    <section id="screen-catalog" class="screen active">
+      <div class="hero">
+        <div class="hero-sub">НОВАЯ КОЛЛЕКЦИЯ · СВЯЗЬ ВЕЩЕЙ И ЛЮДЕЙ</div>
+        <div class="hero-title">Стиль для всей семьи</div>
+        <button class="hero-btn" onclick="document.getElementById('novinki').scrollIntoView({behavior:'smooth'})">Смотреть</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-cat="women">Женская</button>
+        <button class="tab" data-cat="men">Мужская</button>
+        <button class="tab" data-cat="kids">Детская</button>
+        <button class="tab" data-cat="shoes">Обувь</button>
+      </div>
+
+      <h2 class="sec-title" id="novinki">Новинки</h2>
+      <div class="grid" id="catalogGrid"></div>
+
+      <div class="banners">
+        <div class="banner w" onclick="selectCat('women')">
+          <div><strong>Женская коллекция</strong><span>Скидка на подборку</span></div>
+          <div class="discount">-20%</div>
+        </div>
+        <div class="banner m" onclick="selectCat('men')">
+          <div><strong>Мужская коллекция</strong><span>Скидка на подборку</span></div>
+          <div class="discount">-20%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ГОЛОСОВАНИЕ -->
+    <section id="screen-vote" class="screen">
+      <div class="page-head">
+        <h1>Голосуй за новые модели</h1>
+        <p>Мы закупим только то, что выберете вы</p>
+      </div>
+      <div class="grid" id="voteGrid"></div>
+    </section>
+
+    <!-- 3. TRADE-IN -->
+    <section id="screen-tradein" class="screen">
+      <div class="page-head">
+        <h1>Сдай старое — получи скидку</h1>
+        <p>Сдайте неношеную вещь и получите 1000 ₸ на счет. Мы связываем вещи с новыми хозяевами.</p>
+      </div>
+      <div class="card-box">
+        <label for="tCat">Категория</label>
+        <select id="tCat">
+          <option>Женская</option>
+          <option>Мужская</option>
+          <option>Детская</option>
+        </select>
+
+        <label for="tCond">Состояние</label>
+        <select id="tCond">
+          <option>Новое с биркой</option>
+          <option>Отличное</option>
+        </select>
+
+        <button class="btn" id="tradeinBtn">Получить 1000 ₸</button>
+        <div class="msg-ok" id="tradeinMsg">Кредит начислен!</div>
+      </div>
+    </section>
+
+    <!-- 4. ПРОФИЛЬ -->
+    <section id="screen-profile" class="screen">
+      <div class="profile-box">
+        <div class="user-row">
+          <div class="avatar">А</div>
+          <div>
+            <div style="font-weight:700;font-size:18px;">Айгерим</div>
+            <div style="font-size:12px;color:var(--muted);">Клиент RELIÉ</div>
+          </div>
+        </div>
+
+        <div class="balance-box">
+          <div>Мои бонусы</div>
+          <strong id="balanceVal">2000 ₸</strong>
+        </div>
+
+        <div class="history-title">История операций</div>
+        <ul class="history" id="historyList"></ul>
+
+        <button class="btn" onclick="openScreen('screen-catalog')">Перейти в каталог</button>
+      </div>
+    </section>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+    <nav class="nav">
+      <button class="active" data-screen="screen-catalog"><span>🏠</span>Каталог</button>
+      <button data-screen="screen-vote"><span>🗳️</span>Голосование</button>
+      <button data-screen="screen-tradein"><span>🔄</span>Trade-in</button>
+      <button data-screen="screen-profile"><span>👤</span>Профиль</button>
+    </nav>
+  </div>
+
+  <script>
+    let balance = 2000;
+    let history = ["Сдана вещь: +1000 ₸", "Приветственный бонус: +1000 ₸"];
+    let currentCat = "women";
+    let query = "";
+
+    const catalog = {
+      women: [
+        { name: "Худи оверсайз", price: "4 500 ₸", img: "images/w1.jpg" },
+        { name: "Рубашка", price: "5 200 ₸", img: "images/w2.jpg" },
+        { name: "Платье", price: "6 800 ₸", img: "images/w3.jpg" },
+        { name: "Кардиган", price: "5 900 ₸", img: "images/w4.jpg" }
+      ],
+      men: [
+        { name: "Худи оверсайз", price: "4 900 ₸", img: "images/m1.jpg" },
+        { name: "Рубашка", price: "5 400 ₸", img: "images/m2.jpg" },
+        { name: "Свитшот", price: "4 600 ₸", img: "images/m3.jpg" },
+        { name: "Куртка", price: "7 500 ₸", img: "images/m4.jpg" }
+      ],
+      kids: [
+        { name: "Худи оверсайз", price: "3 200 ₸", img: "images/k1.jpg" },
+        { name: "Рубашка", price: "3 500 ₸", img: "images/k2.jpg" },
+        { name: "Платье", price: "3 900 ₸", img: "images/k3.jpg" },
+        { name: "Костюм", price: "4 100 ₸", img: "images/k4.jpg" }
+      ],
+      shoes: [
+        { name: "Кеды", price: "7 900 ₸", img: "images/m1.jpg" },
+        { name: "Лоферы", price: "8 500 ₸", img: "images/w2.jpg" },
+        { name: "Кроссовки", price: "8 200 ₸", img: "images/m3.jpg" },
+        { name: "Ботинки", price: "9 400 ₸", img: "images/w4.jpg" }
+      ]
+    };
+
+    const votes = [
+      { name: "Тренч", img: "images/v1.jpg", count: 0, voted: false, pre: false },
+      { name: "Свитер", img: "images/v2.jpg", count: 0, voted: false, pre: false },
+      { name: "Бомбер", img: "images/v3.jpg", count: 0, voted: false, pre: false },
+      { name: "Жилет", img: "images/v4.jpg", count: 0, voted: false, pre: false }
+    ];
+
+    function toast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.style.display = "block";
+      setTimeout(() => (el.style.display = "none"), 1800);
+    }
+
+    function updateProfileUI() {
+      document.getElementById("balanceVal").textContent = `${balance} ₸`;
+      const list = document.getElementById("historyList");
+      list.innerHTML = history
+        .map((item) => `<li class="${item.includes("+") ? "plus" : ""}">${item}</li>`)
+        .join("");
+    }
+
+    function openScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.screen === id);
+      });
+      if (id === "screen-profile") updateProfileUI();
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const items = (catalog[currentCat] || []).filter((p) =>
+        p.name.toLowerCase().includes(query.toLowerCase())
+      );
+      grid.innerHTML = items
+        .map(
+          (p) => `
+          <div>
+            <img src="${p.img}" alt="${p.name}" />
+            <div class="brand">RELIÉ</div>
+            <div class="name">${p.name}</div>
+            <div class="price">${p.price}</div>
+            <button class="btn" onclick="bookItem('${p.name}')">Забронировать</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    function bookItem(name) {
+      history.unshift(`Бронь: ${name}`);
+      toast("Товар забронирован!");
+    }
+
+    function selectCat(cat) {
+      currentCat = cat;
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.cat === cat));
+      renderCatalog();
+      document.getElementById("novinki").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderVotes() {
+      const grid = document.getElementById("voteGrid");
+      grid.innerHTML = votes
+        .map(
+          (v, i) => `
+          <div>
+            <img src="${v.img}" alt="${v.name}" />
+            <div class="vote-count">${v.count > 0 ? "Голосов: " + v.count : ""}</div>
+            <button class="btn-vote ${v.voted ? "active" : ""}" onclick="vote(${i})">Голосую</button>
+            <button class="btn btn-pre ${v.pre ? "done" : ""}" onclick="preorder(${i})">${v.pre ? "Оформлен ✓" : "Предзаказ 10%"}</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    function vote(i) {
+      votes[i].voted = true;
+      votes[i].count += 1;
+      renderVotes();
+    }
+
+    function preorder(i) {
+      if (votes[i].pre) return;
+      votes[i].pre = true;
+      history.unshift(`Предзаказ: ${votes[i].name}`);
+      renderVotes();
+      toast("Предзаказ оформлен!");
+    }
+
+    document.querySelectorAll(".nav button").forEach((btn) => {
+      btn.addEventListener("click", () => openScreen(btn.dataset.screen));
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => selectCat(tab.dataset.cat));
+    });
+
+    document.getElementById("searchToggle").addEventListener("click", () => {
+      openScreen("screen-catalog");
+      const box = document.getElementById("searchBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      query = e.target.value.trim();
+      renderCatalog();
+    });
+
+    document.getElementById("favBtn").addEventListener("click", () => toast("Избранное доступно в каталоге"));
+
+    document.getElementById("tradeinBtn").addEventListener("click", () => {
+      balance += 1000;
+      history.unshift("Обмен вещи: +1000 ₸");
+      document.getElementById("tradeinMsg").style.display = "block";
+      toast("Кредит начислен!");
+    });
+
+    renderCatalog();
+    renderVotes();
+    updateProfileUI();
+  </script>
+</body>
+</html>
+
+```
